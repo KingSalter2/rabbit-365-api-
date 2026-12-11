@@ -35,6 +35,8 @@ const COLOR = {
   panel: "#F8FAFC",
   charcoal: "#14181F",
   footerText: "#94A3B8",
+  white: "#FFFFFF",
+  brand: "#10B77F",
 };
 
 const FONT_STACK =
@@ -816,6 +818,78 @@ export function funeralOutreachEmail(data: FuneralOutreachEmailData): EmailConte
       content,
       footerNote:
         "Thank you for your time and consideration.<br /><br />Kind regards,<br /><br /><strong style=\"color:#0F172A;font-size:15px\">Sam</strong><br /><span style=\"color:#334155\">Rabbit 365</span><br /><span style=\"color:#64748B\">Web Design &amp; Digital Solutions</span>",
+      logoUrl: data.logoUrl,
+    }),
+  };
+}
+
+export type GeneralOutreachEmailData = {
+  businessName: string;
+  observation: string;
+  websiteUrl?: string;
+  logoUrl?: string;
+};
+
+/** General outreach proposal for a business that needs a custom website. */
+export function generalOutreachEmail(data: GeneralOutreachEmailData): EmailContent {
+  const businessName = data.businessName.trim() || "[Business Name]";
+  const observation = data.observation.trim() || "[What stood out about the business]";
+  const websiteUrl = data.websiteUrl?.trim() || "https://caterbev-web.polilesam.workers.dev/";
+  const safeUrl = /^https?:\/\//i.test(websiteUrl)
+    ? websiteUrl
+    : "https://caterbev-web.polilesam.workers.dev/";
+  const previewLink = `<span style="font-size:16px;line-height:28px;color:${COLOR.body}">Website preview link: <a href="${esc(safeUrl)}" style="color:${COLOR.brand};font-weight:700;text-decoration:underline">${esc(safeUrl)}</a></span>`;
+
+  const intro =
+    `My name is Sam, representing <strong>Rabbit 365</strong>, a web design and digital solutions company based in the Vaal, south of Johannesburg, South Africa.` +
+    `<br /><br />We came across <strong>${esc(businessName)}</strong> and were impressed by ${esc(observation)}.` +
+    `<br /><br />I’ve put together a proposed website for ${esc(businessName)} &mdash; you can take a quick look here:` +
+    `<br /><br />${previewLink}` +
+    `<br /><br /><span style="font-size:14px;line-height:24px;color:${COLOR.muted}">The website is fully responsive on mobile, tablet, and desktop. For the full experience, we recommend viewing it on a desktop when you get a chance.</span>`;
+
+  const proposal = [
+    "A clear business overview that explains who you are, what you offer, and why customers should choose you.",
+    "A product/shop experience where customers can browse products, view details, and buy online.",
+    "A simple online buying flow: browse products, add to cart, checkout, and receive order confirmation.",
+    "Contact and enquiry touchpoints, including WhatsApp/call-to-action buttons for quick customer communication.",
+    "A reseller section that explains the opportunity and captures reseller interest/applications.",
+    "A mobile-friendly, fast, and professional design that reflects the Caterbev brand.",
+  ];
+
+  const flow = [
+    "<strong>Home</strong> &mdash; introduces the brand, key products, and main calls to action.",
+    "<strong>About</strong> &mdash; builds trust with your story, values, and business details.",
+    "<strong>Shop / Products</strong> &mdash; customers browse flavours/products and view product details.",
+    "<strong>Cart &amp; Checkout</strong> &mdash; customers review their basket and place orders online.",
+    "<strong>Resellers</strong> &mdash; explains how to become a reseller and directs interested partners to apply/login.",
+    "<strong>Contact</strong> &mdash; makes it easy for customers and partners to reach you.",
+  ];
+
+  const content =
+    `<p class="rb-text" style="margin:0 0 24px;font-size:16px;line-height:28px;color:${COLOR.body}">At the moment, ${esc(businessName)} does not appear to have a dedicated website. A professional website would give your customers a clear place to learn about your products, trust your brand, and take action &mdash; whether that is placing an order, making an enquiry, or applying to become a reseller.</p>` +
+    sectionHeading("What the website can do for Caterbev") +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid ${COLOR.border};border-radius:14px;background:${COLOR.panel}"><tr><td style="padding:20px 24px"><ul style="margin:0;padding-left:20px;color:${COLOR.body};font-size:15px;line-height:28px">${proposal
+      .map((item) => `<li style="margin:0 0 10px;padding-left:2px">${item}</li>`)
+      .join("")}</ul></td></tr></table>` +
+    sectionHeading("Proposed website flow") +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid ${COLOR.border};border-radius:14px;background:${COLOR.white}"><tr><td style="padding:20px 24px"><ol style="margin:0;padding-left:20px;color:${COLOR.body};font-size:15px;line-height:28px">${flow
+      .map((item) => `<li style="margin:0 0 10px;padding-left:2px">${item}</li>`)
+      .join("")}</ol></td></tr></table>` +
+    sectionHeading("Custom-built for Caterbev") +
+    `<p class="rb-text" style="margin:0 0 14px;font-size:16px;line-height:28px;color:${COLOR.body}">This is a <strong>custom-developed website</strong> &mdash; not a generic template or theme. It is being built around Caterbev's products, customers, and business goals using a modern technology stack for speed, security, and future growth. The preview link above shows what has already been built so far.</p>` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr><td style="padding:18px 20px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:14px"><p style="margin:0;font-size:15px;line-height:26px;color:#1E3A8A"><strong>Reseller platform:</strong> the reseller portal is still in development and can be rolled out in phases as the business is ready.</p></td></tr></table>` +
+    `<p class="rb-text" style="margin:0 0 14px;font-size:16px;line-height:28px;color:${COLOR.body}">Preview link: <a href="${esc(safeUrl)}" style="color:${COLOR.brand};font-weight:700;text-decoration:underline">${esc(safeUrl)}</a></p>` +
+    `<p class="rb-text" style="margin:0;font-size:16px;line-height:28px;color:${COLOR.body}">If this aligns with your vision, I would welcome the opportunity to walk you through the website and discuss the best way forward for Caterbev. Please feel free to reply to this email or call/WhatsApp me on <a href="tel:+27780065511" style="color:${COLOR.brand};font-weight:700;text-decoration:none">078 006 5511</a>.</p>`;
+
+  return {
+    subject: `Website proposal for ${businessName}`,
+    html: layout({
+      preheader: `Preview the proposed ${businessName} website by Rabbit 365.`,
+      heading: `Good day ${businessName} Team,`,
+      intro,
+      content,
+      footerNote:
+        "Thank you for your time and consideration.<br /><br />Kind regards,<br /><br /><strong style=\"color:#0F172A;font-size:15px\">Sam</strong><br /><span style=\"color:#334155\">Rabbit 365</span><br /><span style=\"color:#64748B\">Web Design &amp; Digital Solutions</span><br /><a href=\"tel:+27780065511\" style=\"color:#64748B;text-decoration:none\">078 006 5511</a>",
       logoUrl: data.logoUrl,
     }),
   };

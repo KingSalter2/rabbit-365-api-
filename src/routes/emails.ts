@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { logActivity } from "../lib/audit";
 import { renderSampleEmail, SAMPLE_EMAILS } from "../lib/emailSamples";
-import { funeralOutreachEmail } from "../lib/emails";
+import { funeralOutreachEmail, generalOutreachEmail } from "../lib/emails";
 import { fail, ok } from "../lib/http";
 import { sendLoggedEmail } from "../lib/notify";
 import { getBanking } from "../lib/settings";
@@ -108,14 +108,23 @@ emails.post("/outreach/send", requireAdmin, zValidator("json", outreachSendSchem
   const body = c.req.valid("json");
   const base = c.env.APP_URL ?? "https://www.rabbit365.co.za";
   const logoUrl = `${base.replace(/\/$/, "")}/api/assets/logo.png`;
+  const kind = body.kind ?? "funeral";
+  const template = kind === "general" ? "general-outreach" : "funeral-outreach";
 
   const email = body.businessName
     ? (() => {
-        const rendered = funeralOutreachEmail({
-          businessName: body.businessName ?? "[Business Name]",
-          observation: body.observation ?? "",
-          logoUrl,
-        });
+        const rendered = kind === "general"
+          ? generalOutreachEmail({
+              businessName: body.businessName ?? "[Business Name]",
+              observation: body.observation ?? "",
+              websiteUrl: body.websiteUrl,
+              logoUrl,
+            })
+          : funeralOutreachEmail({
+              businessName: body.businessName ?? "[Business Name]",
+              observation: body.observation ?? "",
+              logoUrl,
+            });
         const subject = body.subject?.trim() || rendered.subject;
         const safeSubject = subject.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch] ?? ch));
         const contentHtml = body.messageHtml?.trim() || "";
@@ -136,7 +145,8 @@ emails.post("/outreach/send", requireAdmin, zValidator("json", outreachSendSchem
     subject: email.subject,
     html: email.html,
     text: body.text,
-    template: "funeral-outreach",
+    replyTo: "info@rabbit365.co.za",
+    template,
   });
 
   const client = db(c.env);
@@ -146,7 +156,7 @@ emails.post("/outreach/send", requireAdmin, zValidator("json", outreachSendSchem
       "id,to_email,subject,template,status,provider_id,error,created_at,sent_at,last_event_at,delivered_at,bounced_at,complained_at",
     )
     .eq("to_email", body.to)
-    .eq("template", "funeral-outreach")
+    .eq("template", template)
     .order("id", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -155,7 +165,7 @@ emails.post("/outreach/send", requireAdmin, zValidator("json", outreachSendSchem
     action: "email.outreach.sent",
     entity: "email_outbox",
     entityId: data?.id ? String(data.id) : undefined,
-    metadata: { to: body.to, subject: body.subject },
+    metadata: { to: body.to, subject: body.subject, kind },
   });
 
   return ok(c, {

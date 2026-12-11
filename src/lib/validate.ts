@@ -257,5 +257,7 @@ export const outreachSendSchema = z.object({
   text: z.string().trim().max(200000).optional(),
   businessName: z.string().trim().max(200).optional(),
   observation: z.string().trim().max(2000).optional(),
+  websiteUrl: z.string().trim().max(500).optional(),
   messageHtml: z.string().trim().max(200000).optional(),
+  kind: z.enum(["funeral", "general"]).optional(),
 });

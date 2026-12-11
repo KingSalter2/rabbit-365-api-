@@ -3,6 +3,7 @@ import {
   clientInviteEmail,
   clientRegisteredTeamEmail,
   funeralOutreachEmail,
+  generalOutreachEmail,
   leadConfirmationEmail,
   leadNotificationEmail,
   passwordResetEmail,
@@ -38,6 +39,7 @@ export type SampleEmailKey =
   | "support-reminder"
   | "support-auto-closed"
   | "funeral-outreach"
+  | "general-outreach"
   | "mfa-otp";
 
 export type SampleEmailMeta = {
@@ -91,6 +93,11 @@ export const SAMPLE_EMAILS: SampleEmailMeta[] = [
     key: "funeral-outreach",
     label: "Funeral outreach (manual send)",
     description: "Editable outreach template for funeral parlour website services.",
+  },
+  {
+    key: "general-outreach",
+    label: "General outreach (manual send)",
+    description: "Editable general website proposal for businesses without a website.",
   },
   {
     key: "mfa-otp",
@@ -249,6 +256,14 @@ export function renderSampleEmail(
         businessName: "Makaula's Elegant Funerals",
         observation:
           "your longstanding presence in the funeral services industry and your contribution to the community",
+        logoUrl,
+      });
+    case "general-outreach":
+      return generalOutreachEmail({
+        businessName: "Caterbev",
+        observation:
+          "your product range, local brand presence, and the clear opportunity to serve both direct customers and resellers online",
+        websiteUrl: "https://caterbev-web.polilesam.workers.dev/",
         logoUrl,
       });
     case "mfa-otp":
